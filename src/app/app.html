@@ -15,5 +15,20 @@
         <span>Wind: {{ w.windSpeed }} km/h</span>
       </div>
     </div>
+
+    @if (week().length) {
+      <div class="forecast">
+        @for (day of week(); track day.date) {
+          <div class="day-card">
+            <div class="day-name">{{ day.date | date: 'EEE' }}</div>
+            <div class="day-condition">{{ day.condition }}</div>
+            <div class="day-temps">
+              <span class="high">{{ day.high }}&deg;</span>
+              <span class="low">{{ day.low }}&deg;</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
   }
 </div>

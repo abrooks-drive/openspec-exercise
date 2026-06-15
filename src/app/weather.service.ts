@@ -10,6 +10,18 @@ export interface CurrentWeather {
   windSpeed: number;
 }
 
+export interface DayForecast {
+  date: string;
+  condition: string;
+  high: number;
+  low: number;
+}
+
+export interface WeatherData {
+  current: CurrentWeather;
+  week: DayForecast[];
+}
+
 interface GeocodingResult {
   results?: Array<{
     name: string;
@@ -25,6 +37,12 @@ interface ForecastResult {
     relative_humidity_2m: number;
     wind_speed_10m: number;
     weather_code: number;
+  };
+  daily: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
   };
 }
 
@@ -47,7 +65,7 @@ function wmoDescription(code: number): string {
 export class WeatherService {
   private http = inject(HttpClient);
 
-  getCurrentWeather(city: string): Observable<CurrentWeather> {
+  getCurrentWeather(city: string): Observable<WeatherData> {
     const geocodingUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
 
     return this.http.get<GeocodingResult>(geocodingUrl).pipe(
@@ -58,15 +76,25 @@ export class WeatherService {
         const weatherUrl =
           `https://api.open-meteo.com/v1/forecast` +
           `?latitude=${place.latitude}&longitude=${place.longitude}` +
-          `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
+          `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code` +
+          `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+          `&forecast_days=7`;
 
         return this.http.get<ForecastResult>(weatherUrl).pipe(
           map(w => ({
-            city: `${place.name}, ${place.country}`,
-            temperature: Math.round(w.current.temperature_2m),
-            condition: wmoDescription(w.current.weather_code),
-            humidity: w.current.relative_humidity_2m,
-            windSpeed: Math.round(w.current.wind_speed_10m),
+            current: {
+              city: `${place.name}, ${place.country}`,
+              temperature: Math.round(w.current.temperature_2m),
+              condition: wmoDescription(w.current.weather_code),
+              humidity: w.current.relative_humidity_2m,
+              windSpeed: Math.round(w.current.wind_speed_10m),
+            },
+            week: w.daily.time.map((date, i) => ({
+              date,
+              condition: wmoDescription(w.daily.weather_code[i]),
+              high: Math.round(w.daily.temperature_2m_max[i]),
+              low: Math.round(w.daily.temperature_2m_min[i]),
+            })),
           }))
         );
       })

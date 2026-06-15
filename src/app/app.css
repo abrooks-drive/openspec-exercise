@@ -63,6 +63,54 @@ body {
   color: #777;
 }
 
+.forecast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+  max-width: 640px;
+}
+
+.day-card {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1rem 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  text-align: center;
+  min-width: 80px;
+}
+
+.day-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a3a5c;
+  margin-bottom: 0.5rem;
+}
+
+.day-condition {
+  font-size: 0.75rem;
+  color: #4a90d9;
+  margin-bottom: 0.5rem;
+  min-height: 2rem;
+}
+
+.day-temps {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  font-size: 0.875rem;
+}
+
+.day-temps .high {
+  font-weight: 600;
+  color: #1a3a5c;
+}
+
+.day-temps .low {
+  color: #999;
+}
+
 .state-message {
   font-size: 1rem;
   color: #555;
